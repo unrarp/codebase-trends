@@ -2,15 +2,15 @@
   "project": "codex",
   "name": "Codex",
   "basis": "commits",
-  "generatedAt": "2026-11-29T07:21:28.561Z",
+  "generatedAt": "2026-11-29T19:21:03.939Z",
   "firstDate": "2025-04-16",
   "lastDate": "2026-11-29",
   "totals": {
-    "events": 14349,
+    "events": 14351,
     "byCategory": {
       "added": 4323,
-      "fixed": 3517,
-      "changed": 2683,
+      "fixed": 3518,
+      "changed": 2684,
       "improved": 1174,
       "removed": 440,
       "other": 62,
@@ -21,8 +21,8 @@
       "ci": 174
     },
     "bySource": {
-      "rule": 5727,
-      "model": 8622,
+      "rule": 5728,
+      "model": 8623,
       "pending": 0
     }
   }
