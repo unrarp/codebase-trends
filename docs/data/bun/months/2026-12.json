@@ -1,0 +1,3 @@
+[
+{"id":"eb0ed8adb7b21d3cdfc5a2953d229d78990519d2","ts":"2026-12-01T08:59:52.000Z","sha":"eb0ed8adb7b21d3cdfc5a2953d229d78990519d2","category":"fixed","source":"rule","text":"AOT and bun check: fix module loading, test runs and errors that depend on threads (#49574)","tags":["pr:49574"],"author":"Jarred Sumner","bot":true,"stats":{"add":24783,"del":6964,"files":1663},"url":"https://github.com/oven-sh/bun/commit/eb0ed8adb7b21d3cdfc5a2953d229d78990519d2"}
+]
