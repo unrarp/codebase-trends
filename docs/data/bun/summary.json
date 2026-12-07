@@ -2,16 +2,16 @@
   "project": "bun",
   "name": "Bun",
   "basis": "commits",
-  "generatedAt": "2026-12-06T19:20:55.243Z",
+  "generatedAt": "2026-12-07T01:21:11.881Z",
   "firstDate": "2025-01-01",
-  "lastDate": "2026-12-06",
+  "lastDate": "2026-12-07",
   "totals": {
-    "events": 7661,
+    "events": 7665,
     "byCategory": {
       "added": 693,
-      "fixed": 3532,
+      "fixed": 3534,
       "changed": 1188,
-      "improved": 477,
+      "improved": 479,
       "removed": 243,
       "other": 30,
       "revert": 75,
@@ -22,7 +22,7 @@
     },
     "bySource": {
       "rule": 3358,
-      "model": 4303,
+      "model": 4307,
       "pending": 0
     }
   }
