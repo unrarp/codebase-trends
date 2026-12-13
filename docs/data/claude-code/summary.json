@@ -2,9 +2,9 @@
   "project": "claude-code",
   "name": "Claude Code",
   "basis": "changelog",
-  "generatedAt": "2026-12-12T19:20:50.092Z",
+  "generatedAt": "2026-12-13T01:21:00.747Z",
   "firstDate": "2025-03-04",
-  "lastDate": "2026-12-12",
+  "lastDate": "2026-12-13",
   "totals": {
     "events": 12061,
     "byCategory": {
