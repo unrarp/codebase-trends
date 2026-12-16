@@ -2,24 +2,24 @@
   "project": "claude-code",
   "name": "Claude Code",
   "basis": "changelog",
-  "generatedAt": "2026-12-15T19:21:05.713Z",
+  "generatedAt": "2026-12-16T01:21:05.954Z",
   "firstDate": "2025-03-04",
-  "lastDate": "2026-12-15",
+  "lastDate": "2026-12-16",
   "totals": {
-    "events": 12170,
+    "events": 12274,
     "byCategory": {
-      "added": 1598,
-      "fixed": 7522,
-      "changed": 1399,
-      "improved": 1532,
+      "added": 1608,
+      "fixed": 7594,
+      "changed": 1414,
+      "improved": 1539,
       "removed": 93,
       "other": 26
     },
     "bySource": {
-      "rule": 11346,
+      "rule": 11450,
       "model": 824,
       "pending": 0
     },
-    "versions": 459
+    "versions": 460
   }
 }
