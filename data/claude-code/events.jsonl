@@ -12359,3 +12359,5 @@
 {"id":"2.1.349#84","textHash":"11367d83ec202c29","project":"claude-code","kind":"changelog","version":"2.1.349","text":"Changed Claude in Chrome, when it's enabled by default, to follow the session's permission mode: auto and bypass mode no longer ask before browser actions","tags":["vscode"]}
 {"id":"2.1.349#85","textHash":"4d52cd53459180d1","project":"claude-code","kind":"changelog","version":"2.1.349","text":"Changed the plan tab to follow the `claudeCode.transcriptWidth` setting in the new look, so plans can be wider than before","tags":["vscode"]}
 {"id":"2.1.349#86","textHash":"1af1bb60d4418e66","project":"claude-code","kind":"changelog","version":"2.1.349","text":"Fixed Claude missing the end of a failed command's output when the command printed more than 30 KB","tags":["claude code on the web"]}
+{"id":"2.1.351#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.351","text":"Bug fixes and reliability improvements","tags":[]}
+{"id":"2.1.350#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.350","text":"Bug fixes and reliability improvements","tags":[]}
