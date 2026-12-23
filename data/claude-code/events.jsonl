@@ -12772,3 +12772,4 @@
 {"id":"2.1.354#159","textHash":"dc2c5538250a6a82","project":"claude-code","kind":"changelog","version":"2.1.354","text":"Added optional monthly spend limits per repository in Code Review admin settings: set a default for each repository, or a limit for just one, so a busy one doesn't use up your budget","tags":["code review"]}
 {"id":"2.1.355#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.355","text":"Bug fixes and reliability improvements","tags":[]}
 {"id":"2.1.356#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.356","text":"Bug fixes and reliability improvements","tags":[]}
+{"id":"2.1.357#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.357","text":"Bug fixes and reliability improvements","tags":[]}
