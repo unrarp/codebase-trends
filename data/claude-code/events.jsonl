@@ -12773,3 +12773,4 @@
 {"id":"2.1.355#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.355","text":"Bug fixes and reliability improvements","tags":[]}
 {"id":"2.1.356#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.356","text":"Bug fixes and reliability improvements","tags":[]}
 {"id":"2.1.357#0","textHash":"88f32a073af51a59","project":"claude-code","kind":"changelog","version":"2.1.357","text":"Bug fixes and reliability improvements","tags":[]}
+{"id":"2.1.358#0","textHash":"191d72dc61fc41ac","project":"claude-code","kind":"changelog","version":"2.1.358","text":"Windows: Improved auto mode to check an `rm` in Git Bash whose target isn't written out, such as `cd out && rm -rf *`, instead of asking or refusing","tags":[]}
