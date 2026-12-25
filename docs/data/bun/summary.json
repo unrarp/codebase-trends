@@ -2,9 +2,9 @@
   "project": "bun",
   "name": "Bun",
   "basis": "commits",
-  "generatedAt": "2026-12-24T19:21:10.744Z",
+  "generatedAt": "2026-12-25T01:21:04.706Z",
   "firstDate": "2025-01-01",
-  "lastDate": "2026-12-24",
+  "lastDate": "2026-12-25",
   "totals": {
     "events": 8075,
     "byCategory": {
