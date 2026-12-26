@@ -1,3 +1,4 @@
 #!/bin/sh
 # Runs every quality gate before a push from a dev machine (see AGENTS.md).
+node -e 'process.features.typescript || (console.error(`Node ${process.version} cannot run TypeScript: run "nvm use", then push again.`), process.exit(1))' || exit 1
 exec npm run check
