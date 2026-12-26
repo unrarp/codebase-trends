@@ -3,7 +3,7 @@
 How much of the work landing in a codebase is new capability, and how much is
 correction? <https://unrarp.github.io/codebase-trends/> charts that per week
 for each tracked project, with major model releases marked. Tracked so far:
-Claude Code (from its changelog) and Codex (from its commits).
+Claude Code (from its changelog), Codex and Bun (from their commits).
 
 A Claude Code routine collects every six hours and commits the result here;
 GitHub Pages serves `docs/`.
