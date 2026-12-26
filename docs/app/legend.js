@@ -1,4 +1,4 @@
-// What sits around the chart: the legend above it and the numbered model-release chips below.
+// What sits around the chart: the legend above it and the numbered model releases below.
 import { $, el } from './dom.ts';
 import { cap, fmt } from './format.ts';
 import { FIX } from './help.ts';
@@ -15,29 +15,25 @@ export function renderLegend(groups, major, term) {
         el('span', {}, el('span', {
             className: 'sw marker'
         }), 'Major model release')
-    ] : [], item('hatch', 'Not yet collected', {
+    ] : [], item('hatch', 'No new data since the last update', {
         id: 'legend-hatch',
         hidden: true
     }));
 }
-const link = (a, ...kids)=>el('a', {
-        className: 'chip',
-        href: a.source,
-        target: '_blank',
-        rel: 'noopener',
-        title: `${a.label} · ${fmt(a.date, true)} · ${a.source}`,
-        style: 'text-decoration:none;color:inherit'
-    }, ...kids);
-export function renderChips(major) {
-    // Dates are hidden on narrow screens (the marker on the chart gives them) and always in the chip's title.
-    $('chips').replaceChildren(...major.map((m, i)=>link(m, el('span', {
-            className: 'dot'
-        }), el('span', {
+export function renderReleases(major) {
+    // Dates are hidden on narrow screens (the marker on the chart gives them) and always in the link's title.
+    $('releases').replaceChildren(...major.map((m, i)=>el('li', {}, el('span', {
             className: 'n',
             textContent: String(i + 1)
-        }), m.label, el('span', {
+        }), el('a', {
+            href: m.source,
+            target: '_blank',
+            rel: 'noopener',
+            title: `${m.label} · ${fmt(m.date, true)} · ${m.source}`,
+            textContent: m.label
+        }), el('span', {
             className: 'date',
-            textContent: ` · ${fmt(m.date)}`
+            textContent: fmt(m.date)
         }))));
 }
 //# sourceMappingURL=legend.js.map

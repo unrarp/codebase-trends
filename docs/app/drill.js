@@ -3,14 +3,17 @@ import { loadMonth } from './data.ts';
 import { $, el, ext } from './dom.ts';
 import { fmt, weekSpan } from './format.ts';
 import { groupOf } from './groups.ts';
+import { covered } from './model.ts';
 import { DAY, dayOf } from './time.ts';
-/** Lists the counted events of the week starting `d`, or of the day `d`, in the drill-down panel and shows it. */ export async function openDrill({ id, changelog, daily, what }, d, view) {
+/** Lists the counted events of the week starting `d`, or of the day `d`, in the drill-down panel and shows it. */ export async function openDrill(m, d, view) {
+    const { id, changelog, daily, what } = m;
+    const known = covered(m, d);
     const to = view === 'week' ? dayOf(Date.parse(`${d}T00:00:00Z`) + 6 * DAY) : d;
     const months = [
         ...new Set(daily.filter((r)=>r.d >= d && r.d <= to && r.total > 0).map((r)=>r.d.slice(0, 7)))
     ];
-    const events = (await Promise.all(months.map((m)=>loadMonth(id, m)))).flat().filter((e)=>e.ts.slice(0, 10) >= d && e.ts.slice(0, 10) <= to && groupOf(e.category)); // the list matches the bar
-    $('drill-title').textContent = `${view === 'week' ? weekSpan(d, true) : fmt(d, true)} · ${events.length} ${what}`;
+    const events = (await Promise.all(months.map((month)=>loadMonth(id, month)))).flat().filter((e)=>e.ts.slice(0, 10) >= d && e.ts.slice(0, 10) <= to && groupOf(e.category)); // the list matches the bar
+    $('drill-title').textContent = `${view === 'week' ? weekSpan(d, true) : fmt(d, true)}${known ? ` · ${events.length} ${what}` : ''}`;
     // One line per item under group headers: changelog items by version (the version is the reference, named once
     // in its header); commits by day in the week view, each with its sha. The day view of commits needs no header.
     const keyOf = changelog ? (e)=>e.version : view === 'week' ? (e)=>e.ts.slice(0, 10) : ()=>'';
@@ -65,7 +68,7 @@ import { DAY, dayOf } from './time.ts';
         ];
     }));
     list.scrollTop = 0;
-    $('drill-empty').textContent = `No ${what}.`;
+    $('drill-empty').textContent = known ? `No ${what}.` : 'No new data since the last update.';
     $('drill-empty').hidden = events.length > 0;
     list.hidden = events.length === 0;
     $('drill').hidden = false;

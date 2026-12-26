@@ -7,6 +7,7 @@ import { cap, fmt, pct, weekSpan } from './format.ts';
 import { catsOf } from './groups.ts';
 import { FIX } from './help.ts';
 import { pooledFix, ROLL, shown, sum } from './metrics.ts';
+import { covered } from './model.ts';
 import { required } from './required.ts';
 import { DAY, WEEK } from './time.ts';
 const PX_PER_WEEK = 12; // narrow screens: the chart scrolls sideways at this width per week
@@ -53,7 +54,22 @@ const cartesian = (s)=>{
     const slot = sx.getPixelForValue(1) - sx.getPixelForValue(0);
     return sx.getPixelForValue(0) - slot / 2 + (t - anchor) / WEEK * slot;
 };
-/** Draws the picked week's column and the not-yet-collected hatch behind the bars, and the model markers on top. */ function furniture({ anchor, generatedAt, now, major }, sel) {
+const BADGE_ROW = 22; // px between rows of marker badges
+/** The badge row (0 nearest the bars) of each marker at `xs`, ascending: badges are 18px wide, so one closer than 20px goes up a row. */ const badgeRows = (xs)=>{
+    const rowEnd = [];
+    return xs.map((x)=>{
+        let r = rowEnd.findIndex((e)=>x - e >= 20);
+        if (r < 0) r = Math.min(rowEnd.length, 2);
+        rowEnd[r] = x;
+        return r;
+    });
+};
+const markerTime = (a)=>Date.parse(a.date) + DAY / 2;
+/** The space above the bars for the badge rows in use. The scales do not exist yet, so the axes' width is overestimated: a row too many, never one cut off. */ const badgeSpace = ({ anchor, end, major }, width)=>{
+    const px = Math.max(0, width - 120) / (end - anchor);
+    return 4 + BADGE_ROW * (Math.max(-1, ...badgeRows(major.map((a)=>(markerTime(a) - anchor) * px))) + 1);
+};
+/** Draws the picked week's column and the no-new-data hatch behind the bars, and the model markers on top. */ function furniture({ anchor, generatedAt, now, major }, sel) {
     return {
         id: 'furniture',
         beforeDatasetsDraw (chart) {
@@ -94,7 +110,6 @@ const cartesian = (s)=>{
         },
         afterDraw (chart) {
             const { ctx, chartArea: a } = chart;
-            const rowEnd = [];
             const [marker, panel] = [
                 css('marker'),
                 css('panel')
@@ -104,13 +119,11 @@ const cartesian = (s)=>{
                 $markers: markers
             });
             ctx.save();
-            major.forEach((m, i)=>{
-                const x = Math.round(toX(chart, anchor, Date.parse(m.date) + DAY / 2)) + 0.5; // on the pixel grid: a 1px line off it blurs to gray
+            const xs = major.map((m)=>Math.round(toX(chart, anchor, markerTime(m))) + 0.5); // on the pixel grid: a 1px line off it blurs to gray
+            const badges = badgeRows(xs);
+            xs.forEach((x, i)=>{
                 if (x < a.left || x > a.right) return;
-                let r = rowEnd.findIndex((e)=>x - e >= 20); // badges are 18px wide; closer than that, go up a row
-                if (r < 0) r = Math.min(rowEnd.length, 2);
-                rowEnd[r] = x;
-                const y = a.top - 14 - r * 22;
+                const y = a.top - 14 - badges[i] * BADGE_ROW;
                 ctx.strokeStyle = marker;
                 ctx.lineWidth = 1;
                 ctx.setLineDash([
@@ -205,7 +218,11 @@ function pins({ scroll, pinL, pinR }) {
         }
     };
 }
-/** The tooltip title of week `i`. */ const weekTitle = ({ rows, changelog, curIdx }, i)=>`${weekSpan(rows[i].d, true)} · ${shown(rows[i])} ${changelog ? 'items' : 'commits'}${i === curIdx ? ' so far' : ''}`; // short: it must fit a phone-width tooltip
+/** The tooltip title of week `i`. */ const weekTitle = (m, i)=>{
+    const { rows, changelog, curIdx } = m;
+    const count = `${shown(rows[i])} ${changelog ? 'items' : 'commits'}${i === curIdx ? ' so far' : ''}`; // short: it must fit a phone-width tooltip
+    return `${weekSpan(rows[i].d, true)} · ${covered(m, rows[i].d) ? count : 'no new data'}`;
+};
 /**
  * Draws the chart into `view` and returns it. A click picks a week into `sel`; on a pointer, or a second tap on the
  * same week, it also calls `openWeek` with the week's Monday.
@@ -222,7 +239,7 @@ function pins({ scroll, pinL, pinR }) {
         ch.update();
         if (hover() || again) openWeek(rows[sel.week].d);
     };
-    // ---- fix share: rolling window over the preceding weeks, nothing past the current week ----
+    // ---- fix share: rolling window over the preceding weeks, nothing past the last week with data ----
     const rolling = rows.map((_, i)=>curIdx >= 0 && i > curIdx ? null : pooledFix(rows.slice(Math.max(0, i - ROLL + 1), i + 1)));
     layout(view, rows.length);
     const fade = (hex)=>(c)=>c.dataIndex === curIdx ? `${hex}73` : hex;
@@ -268,9 +285,9 @@ function pins({ scroll, pinL, pinR }) {
             maintainAspectRatio: false,
             animation: false,
             layout: {
-                padding: {
-                    top: 70
-                }
+                padding: ({ chart })=>({
+                        top: badgeSpace(m, chart.width)
+                    })
             },
             interaction: {
                 mode: 'index',
@@ -313,10 +330,11 @@ function pins({ scroll, pinL, pinR }) {
                     footerMarginTop: 8,
                     callbacks: {
                         title: (items)=>weekTitle(m, items[0].dataIndex),
-                        label: (it)=>`${it.dataset.label}  ${it.dataset.label === FIX ? pct(it.parsed.y ?? 0) : it.parsed.y}`,
-                        footer: ()=>[
+                        // a week with no new data shows its title alone: no zero buckets, nothing to list
+                        label: (it)=>covered(m, rows[it.dataIndex].d) ? `${it.dataset.label}  ${it.dataset.label === FIX ? pct(it.parsed.y ?? 0) : it.parsed.y}` : [],
+                        footer: ([it])=>it && covered(m, rows[it.dataIndex].d) ? [
                                 hover() ? 'Click to list' : 'Tap again to list'
-                            ]
+                            ] : []
                     }
                 }
             },

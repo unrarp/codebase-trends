@@ -27,11 +27,15 @@
 {"date":"2026-06-30","label":"Sonnet 5","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/news/claude-sonnet-5"},
 {"date":"2026-07-09","label":"GPT-5.6","vendor":"openai","kind":"model","source":"https://openai.com/index/gpt-5-6/","major":true},
 {"date":"2026-07-24","label":"Opus 5","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/news/claude-opus-5","major":true},
-{"date":"2026-09-01","label":"Fable 5.1","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-fable-and-mythos-5-1","major":true},
-{"date":"2026-09-03","label":"GPT-6 Astra","vendor":"openai","kind":"model","source":"https://openai.com/index/gpt-6-astra/","major":true},
+{"date":"2026-09-01","label":"Fable 5.1","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-fable-and-mythos-5-1"},
+{"date":"2026-09-03","label":"GPT-6 Astra","vendor":"openai","kind":"model","source":"https://openai.com/index/gpt-6-astra/"},
 {"date":"2026-09-22","label":"Opus 5.5","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-opus-5-5","major":true},
 {"date":"2026-09-22","label":"GPT-6 Sol","vendor":"openai","kind":"model","source":"https://openai.com/index/introducing-gpt-6-sol-and-luna/"},
 {"date":"2026-09-28","label":"Sonnet 5.5","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-sonnet-5-5"},
 {"date":"2026-09-29","label":"GPT-6.1 Sol","vendor":"openai","kind":"model","source":"https://openai.com/index/introducing-gpt-6-1-sol/","major":true},
-{"date":"2026-10-07","label":"Haiku 5.5","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-haiku-5-5"}
+{"date":"2026-10-07","label":"Haiku 5.5","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-haiku-5-5"},
+{"date":"2026-11-09","label":"Fable 5.2","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-fable-and-mythos-5-2"},
+{"date":"2026-11-17","label":"GPT-6.2 Sol","vendor":"openai","kind":"model","source":"https://openai.com/index/introducing-gpt-6-2-astra-sol/","major":true},
+{"date":"2026-12-11","label":"GPT-6.3 Astra","vendor":"openai","kind":"model","source":"https://openai.com/index/introducing-gpt-6-3-astra/"},
+{"date":"2026-12-21","label":"Opus 5.6","vendor":"anthropic","kind":"model","source":"https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6","major":true}
 ]

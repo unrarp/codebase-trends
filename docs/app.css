@@ -10,7 +10,7 @@
   --link: light-dark(#1f63c6, #7db4ff);
   --accent: light-dark(#c2410c, #e8702a);
   --marker: light-dark(#b45309, #f0932b);
-  /* canvas only: grid lines, the not-yet-collected hatch, the picked week, the tooltip */
+  /* canvas only: grid lines, the no-new-data hatch, the picked week, the tooltip */
   --grid: light-dark(#eceef1, #1b1f25);
   --hatch: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.22));
   --pick: light-dark(rgba(22, 25, 29, 0.07), rgba(232, 234, 237, 0.1));
@@ -108,38 +108,35 @@ button {
 }
 h1 {
   font-size: 20px;
-  margin: 0 0 4px;
-}
-.lede {
+  line-height: 1.3;
   margin: 0 0 6px;
-  max-width: 72ch;
+  text-wrap: balance;
 }
 h2 {
   font-size: 16px;
   margin: 0;
 }
 .sub,
-.meta,
-.footnote {
+.meta {
   color: var(--muted);
   margin: 4px 0;
-}
-.footnote {
-  font-size: 12px;
 }
 
 .kpi-block {
   margin-bottom: 16px;
 }
+/* One panel, four measures: the 1px gaps let the line colour through as dividers. */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
 }
 .kpi {
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
   padding: 14px 16px;
   min-width: 0;
 }
@@ -169,7 +166,7 @@ a.term {
 } /* a label with a definition behind it */
 
 .legend,
-.chips {
+.releases {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
@@ -235,30 +232,26 @@ a.term {
   height: clamp(300px, 46vh, 520px);
   margin-top: 4px;
 }
-.chips {
+.releases {
   margin: 14px 0 0;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
+  padding: 0;
+  list-style: none;
   font-size: 12px;
-  max-width: 100%;
 }
-.chip .n {
+.releases li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.releases a {
+  padding: 4px 0;
+} /* a 24px tap target */
+.releases .n {
   color: var(--marker);
   font-weight: 600;
 }
-.chip .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--marker);
-  flex: none;
+.releases .date {
+  color: var(--muted);
 }
 
 /* The help dialog: a panel over the page, a full-height sheet on a phone. */
@@ -287,11 +280,8 @@ a.term {
   padding: 18px 0 10px;
 } /* Close stays reachable while the body scrolls */
 .help h3 {
-  color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin: 16px 0 2px;
 }
 .help dl,
@@ -441,7 +431,10 @@ a.term {
   }
   .crumb {
     white-space: nowrap;
-  } /* three icon buttons and the switcher fit one line at 375px only if the name does not wrap */
+  } /* keep the switcher and the three icon buttons on one line */
+  .crumb .site {
+    display: none;
+  } /* the switcher needs the room to show a project's full name */
   .crumb select {
     flex: 1;
     min-width: 0;
@@ -467,11 +460,8 @@ a.term {
     border: 0;
     border-radius: 0;
   } /* the browser's own sheet caps a dialog at calc(100% - 6px - 2em) wide: without max-width: none a strip of page shows on the right */
-  .chip .date {
+  .releases .date {
     display: none;
-  }
-  .chip {
-    padding: 3px 8px;
   }
   .ev {
     flex-wrap: wrap;

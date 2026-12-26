@@ -4,13 +4,14 @@ import { categoriesOf, catsOf, GROUPS, groupOf } from './groups.ts';
 import { ROLL, sum } from './metrics.ts';
 import { required } from './required.ts';
 import { DAY, dayOf, mondayOf, WEEK } from './time.ts';
+/** Whether the week or day starting `d` had begun when the data last changed; if not, its counts are unknown, not zero. */ export const covered = ({ generatedAt }, d)=>d <= dayOf(generatedAt);
 export function buildModel(id, changelog, { projects, annotations, summary, daily, weekly, releases }) {
     const project = required(projects.find((p)=>p.id === id), `project ${id}`);
     const vendors = project.annotations;
     const now = Date.now();
     const generatedAt = Date.parse(summary.generatedAt);
     const noun = changelog ? 'Changelog items' : 'Commits';
-    // Weekly rows extended with empty rows up to the current week so the not-yet-collected span is on the axis.
+    // Weekly rows extended with empty rows up to the current week so the span with no new data is on the axis.
     const rows = [
         ...weekly
     ];
@@ -25,17 +26,17 @@ export function buildModel(id, changelog, { projects, annotations, summary, dail
     const end = anchor + rows.length * WEEK;
     const curIdx = rows.findIndex((r)=>{
         const t = Date.parse(`${r.d}T00:00:00Z`);
-        return t <= now && now < t + WEEK;
+        return t <= generatedAt && generatedAt < t + WEEK;
     });
     const { byCategory } = summary.totals;
     const groups = GROUPS.filter((g)=>catsOf(byCategory, g).length);
     const counted = sum(categoriesOf(byCategory), (c)=>groupOf(c) ? byCategory[c] ?? 0 : 0);
     const setAside = summary.totals.events - counted;
-    // ---- KPIs: the last ROLL complete weeks (fewer when the history is shorter), against the ROLL weeks before ----
+    // ---- KPIs: the last ROLL weeks covered in full (fewer when the history is shorter), against the ROLL weeks before ----
     const kpiEnd = curIdx < 0 ? rows.length : curIdx;
     const last = rows.slice(Math.max(0, kpiEnd - ROLL), kpiEnd);
     const ref = kpiEnd >= 2 * ROLL ? rows.slice(kpiEnd - 2 * ROLL, kpiEnd - ROLL) : []; // the ROLL weeks right before
-    // ---- shared chart furniture: not-yet-collected hatch, model markers ----
+    // ---- shared chart furniture: no-new-data hatch, model markers ----
     const inRange = (a)=>vendors.includes(a.vendor) && Date.parse(a.date) < end && Date.parse(a.date) + DAY > anchor;
     const major = annotations.filter((a)=>a.kind === 'model' && a.major && inRange(a)).sort((a, b)=>a.date + a.label < b.date + b.label ? -1 : 1);
     return {

@@ -6,9 +6,6 @@ import { ROLL } from './metrics.ts';
 import { required } from './required.ts';
 export const FIX = 'Fixes %';
 export const SIZE = 'Commit size';
-/** The page's one question, under the title. */ export function renderLede(m) {
-    $('lede').textContent = `How much of ${m.summary.name}'s work each week is new capability, and how much is correction?`;
-}
 export function buildDefs({ changelog, noun, what, setAside, last, ref }) {
     const aside = changelog ? 'items that announce rather than change something' : 'maintenance commits (chores, tests, docs, CI) and unreadable subjects';
     const one = changelog ? 'A changelog item' : 'A commit';
