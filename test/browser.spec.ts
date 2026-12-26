@@ -19,7 +19,7 @@ type ChartHook = {
   ctx: CanvasRenderingContext2D;
   width: number;
   currentDevicePixelRatio: number;
-  chartArea: { left: number; right: number; bottom: number };
+  chartArea: { left: number; right: number; top: number; bottom: number };
   scales: {
     x: { top: number; getPixelForValue(value: number): number; options: { grid: { tickLength: number } } };
     y: { position: string };
@@ -236,6 +236,7 @@ for (const [name, viewport] of viewports) {
       expect(await page.locator('#releases .date').first().isVisible()).toBe(!mobile); // dates only on wide screens
       await expect(page.locator('#legend')).toContainText('Major model release');
       expect(m[0].y).not.toBeNull(); // badges are drawn in both viewports
+      expect(await page.evaluate(() => __chart.chartArea.top)).toBeLessThan(30); // room for the one badge row in use, no more
     });
 
     test('model markers a day apart stack instead of colliding', async ({ page }) => {
@@ -251,6 +252,7 @@ for (const [name, viewport] of viewports) {
       expect(m.map((k) => k.n)).toEqual([1, 2]);
       expect(Math.abs(m[1].x - m[0].x)).toBeLessThan(20); // closer than a badge is wide: on one row they would overlap
       expect(m[1].y).not.toBe(m[0].y);
+      expect(m[1].y).toBeGreaterThanOrEqual(9); // the upper badge (9px radius) is not cut off at the canvas edge
     });
 
     test('sparse commits project shows four KPI tiles, the last one commit size with its own note', async ({

@@ -12,6 +12,7 @@ import type {
   Scale,
   ScriptableContext,
 } from 'chart.js';
+import type { Annotation } from '../types.ts';
 import { $, css, el, hover, narrow, query } from './dom.ts';
 import { cap, fmt, pct, weekSpan } from './format.ts';
 import { catsOf } from './groups.ts';
@@ -90,6 +91,24 @@ const toX = (chart: WeekChart, anchor: number, t: number): number => {
   return sx.getPixelForValue(0) - slot / 2 + ((t - anchor) / WEEK) * slot;
 };
 
+const BADGE_ROW = 22; // px between rows of marker badges
+/** The badge row (0 nearest the bars) of each marker at `xs`, ascending: badges are 18px wide, so one closer than 20px goes up a row. */
+const badgeRows = (xs: number[]): number[] => {
+  const rowEnd: number[] = [];
+  return xs.map((x) => {
+    let r = rowEnd.findIndex((e) => x - e >= 20);
+    if (r < 0) r = Math.min(rowEnd.length, 2);
+    rowEnd[r] = x;
+    return r;
+  });
+};
+const markerTime = (a: Annotation): number => Date.parse(a.date) + DAY / 2;
+/** The space above the bars for the badge rows in use. The scales do not exist yet, so the axes' width is overestimated: a row too many, never one cut off. */
+const badgeSpace = ({ anchor, end, major }: Model, width: number): number => {
+  const px = Math.max(0, width - 120) / (end - anchor);
+  return 4 + BADGE_ROW * (Math.max(-1, ...badgeRows(major.map((a) => (markerTime(a) - anchor) * px))) + 1);
+};
+
 /** Draws the picked week's column and the no-new-data hatch behind the bars, and the model markers on top. */
 function furniture({ anchor, generatedAt, now, major }: Model, sel: Selection): Plugin<Kind> {
   return {
@@ -121,18 +140,15 @@ function furniture({ anchor, generatedAt, now, major }: Model, sel: Selection): 
     },
     afterDraw(chart: WeekChart) {
       const { ctx, chartArea: a } = chart;
-      const rowEnd: number[] = [];
       const [marker, panel] = [css('marker'), css('panel')];
       const markers: Marker[] = [];
       Object.assign(chart, { $markers: markers });
       ctx.save();
-      major.forEach((m, i) => {
-        const x = Math.round(toX(chart, anchor, Date.parse(m.date) + DAY / 2)) + 0.5; // on the pixel grid: a 1px line off it blurs to gray
+      const xs = major.map((m) => Math.round(toX(chart, anchor, markerTime(m))) + 0.5); // on the pixel grid: a 1px line off it blurs to gray
+      const badges = badgeRows(xs);
+      xs.forEach((x, i) => {
         if (x < a.left || x > a.right) return;
-        let r = rowEnd.findIndex((e) => x - e >= 20); // badges are 18px wide; closer than that, go up a row
-        if (r < 0) r = Math.min(rowEnd.length, 2);
-        rowEnd[r] = x;
-        const y = a.top - 14 - r * 22;
+        const y = a.top - 14 - badges[i] * BADGE_ROW;
         ctx.strokeStyle = marker;
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
@@ -284,7 +300,7 @@ export function createChart(m: Model, view: ChartView, sel: Selection, openWeek:
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 70 } },
+      layout: { padding: ({ chart }) => ({ top: badgeSpace(m, chart.width) }) },
       interaction: { mode: 'index', intersect: false },
       events: ['mousemove', 'mouseout', 'click'], // not touchstart/touchmove: a finger drag scrolls, a tap (click) shows the week and opens its list
       onClick,
