@@ -50,7 +50,7 @@ test('appends labels stamped with model and ts', () => {
     { textHash: H(1), category: 'fixed', model: MODEL, ts: 'NOW' },
     { textHash: H(2), category: 'added', model: MODEL, ts: 'NOW' },
   ]);
-  assert.equal(MODEL, 'claude-sonnet-5-5');
+  assert.equal(MODEL, 'sonnet');
 });
 
 const rejections: [name: string, line: string, reason: RegExp][] = [

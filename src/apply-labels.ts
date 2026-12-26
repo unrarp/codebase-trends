@@ -6,7 +6,7 @@ import { appendJsonl, readJsonl } from './store.ts';
 import type { Category, Classification, Event, ProjectConfig } from './types.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const MODEL = 'claude-sonnet-5-5';
+export const MODEL = 'sonnet';
 export const BATCH_SIZE = 50;
 
 /** Pending: one { textHash, text } per distinct textHash with no rule category and no classification; derived, never stored. */
