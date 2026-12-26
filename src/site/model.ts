@@ -40,6 +40,9 @@ export type Model = {
   major: Annotation[];
 };
 
+/** Whether the week or day starting `d` had begun when the data was last collected; if not, its counts are unknown, not zero. */
+export const collected = ({ generatedAt }: Model, d: string): boolean => d <= dayOf(generatedAt);
+
 export function buildModel(
   id: string,
   changelog: boolean,

@@ -26,7 +26,7 @@ type ChartHook = {
   };
   data: { labels: string[]; datasets: { type?: string; label: string; yAxisID?: string; data: (number | null)[] }[] };
   options: { plugins: { tooltip: { callbacks: { title(items: { dataIndex: number }[]): string } } } };
-  tooltip: { opacity: number; title: string[]; footer: string[] };
+  tooltip: { opacity: number; title: string[]; body: { lines: string[] }[]; footer: string[] };
   getDatasetMeta(index: number): { data: Element2D[]; dataset: { options: { borderColor: string } } };
   getActiveElements(): unknown[];
   $selected: { width: number } | null;
@@ -511,6 +511,32 @@ test('hovering a week with no items and no rolling share shows a tooltip without
   await frame(page);
   expect(await page.evaluate(() => [__chart.tooltip.opacity, __chart.tooltip.title[0]])).toEqual([1, title]);
   expect(errors).toEqual([]);
+});
+
+test('a week after the last collection reads as not yet collected, not as empty', async ({ page }) => {
+  await open(page, 'claude-code/', NOW + 35 * 86_400_000);
+  const { x, y, title } = await page.evaluate(() => {
+    const i = __chart.data.labels.length - 2;
+    const box = __chart.canvas.getBoundingClientRect();
+    return {
+      x: box.left + scrollX + __chart.getDatasetMeta(0).data[i].x,
+      y: box.top + scrollY + __chart.chartArea.bottom - 3,
+      title: __chart.options.plugins.tooltip.callbacks.title([{ dataIndex: i }]),
+    };
+  });
+  expect(title).toBe('Nov 9 – 15 · not yet collected');
+  await page.mouse.move(x, y);
+  await frame(page);
+  expect(await page.evaluate(() => [__chart.tooltip.body.flatMap((b) => b.lines), __chart.tooltip.footer])).toEqual([
+    [],
+    [],
+  ]);
+  await page.mouse.click(x, y);
+  await expect(page.locator('#drill-title')).toHaveText('Nov 9 – 15');
+  await expect(page.locator('#drill-empty')).toHaveText('Not yet collected.');
+  await open(page, 'claude-code/#2026-11-12', NOW + 35 * 86_400_000); // a day link reads the same
+  await expect(page.locator('#drill-title')).toHaveText('Nov 12');
+  await expect(page.locator('#drill-empty')).toHaveText('Not yet collected.');
 });
 
 test('dates show the year only when more than a year old', async ({ page }) => {

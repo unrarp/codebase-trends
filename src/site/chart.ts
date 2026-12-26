@@ -17,7 +17,7 @@ import { cap, fmt, pct, weekSpan } from './format.ts';
 import { catsOf } from './groups.ts';
 import { FIX } from './help.ts';
 import { pooledFix, ROLL, shown, sum } from './metrics.ts';
-import type { Model } from './model.ts';
+import { collected, type Model } from './model.ts';
 import { required } from './required.ts';
 import { DAY, WEEK } from './time.ts';
 
@@ -211,8 +211,11 @@ function pins({ scroll, pinL, pinR }: ChartView): Plugin<Kind> {
 }
 
 /** The tooltip title of week `i`. */
-const weekTitle = ({ rows, changelog, curIdx }: Model, i: number): string =>
-  `${weekSpan(rows[i].d, true)} · ${shown(rows[i])} ${changelog ? 'items' : 'commits'}${i === curIdx ? ' so far' : ''}`; // short: it must fit a phone-width tooltip
+const weekTitle = (m: Model, i: number): string => {
+  const { rows, changelog, curIdx } = m;
+  const count = `${shown(rows[i])} ${changelog ? 'items' : 'commits'}${i === curIdx ? ' so far' : ''}`; // short: it must fit a phone-width tooltip
+  return `${weekSpan(rows[i].d, true)} · ${collected(m, rows[i].d) ? count : 'not yet collected'}`;
+};
 
 /**
  * Draws the chart into `view` and returns it. A click picks a week into `sel`; on a pointer, or a second tap on the
@@ -312,8 +315,13 @@ export function createChart(m: Model, view: ChartView, sel: Selection, openWeek:
           footerMarginTop: 8,
           callbacks: {
             title: (items) => weekTitle(m, items[0].dataIndex),
-            label: (it) => `${it.dataset.label}  ${it.dataset.label === FIX ? pct(it.parsed.y ?? 0) : it.parsed.y}`,
-            footer: () => [hover() ? 'Click to list' : 'Tap again to list'],
+            // an uncollected week shows its title alone: no zero buckets, nothing to list
+            label: (it) =>
+              collected(m, rows[it.dataIndex].d)
+                ? `${it.dataset.label}  ${it.dataset.label === FIX ? pct(it.parsed.y ?? 0) : it.parsed.y}`
+                : [],
+            footer: ([it]) =>
+              it && collected(m, rows[it.dataIndex].d) ? [hover() ? 'Click to list' : 'Tap again to list'] : [],
           },
         },
       },
