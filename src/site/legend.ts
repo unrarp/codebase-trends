@@ -1,4 +1,4 @@
-// What sits around the chart: the legend above it and the numbered model-release chips below.
+// What sits around the chart: the legend above it and the numbered model releases below.
 import type { Annotation } from '../types.ts';
 import { $, el, type Props } from './dom.ts';
 import { cap, fmt } from './format.ts';
@@ -17,30 +17,22 @@ export function renderLegend(groups: Group[], major: Annotation[], term: Term): 
   );
 }
 
-const link = (a: Annotation, ...kids: (Node | string)[]): HTMLAnchorElement =>
-  el(
-    'a',
-    {
-      className: 'chip',
-      href: a.source,
-      target: '_blank',
-      rel: 'noopener',
-      title: `${a.label} · ${fmt(a.date, true)} · ${a.source}`,
-      style: 'text-decoration:none;color:inherit',
-    },
-    ...kids,
-  );
-
-export function renderChips(major: Annotation[]): void {
-  // Dates are hidden on narrow screens (the marker on the chart gives them) and always in the chip's title.
-  $('chips').replaceChildren(
+export function renderReleases(major: Annotation[]): void {
+  // Dates are hidden on narrow screens (the marker on the chart gives them) and always in the link's title.
+  $('releases').replaceChildren(
     ...major.map((m, i) =>
-      link(
-        m,
-        el('span', { className: 'dot' }),
+      el(
+        'li',
+        {},
         el('span', { className: 'n', textContent: String(i + 1) }),
-        m.label,
-        el('span', { className: 'date', textContent: ` · ${fmt(m.date)}` }),
+        el('a', {
+          href: m.source,
+          target: '_blank',
+          rel: 'noopener',
+          title: `${m.label} · ${fmt(m.date, true)} · ${m.source}`,
+          textContent: m.label,
+        }),
+        el('span', { className: 'date', textContent: fmt(m.date) }),
       ),
     ),
   );

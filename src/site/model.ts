@@ -36,7 +36,7 @@ export type Model = {
   /** The KPI window, and the ROLL weeks before it (empty when the history is too short). */
   last: CountRow[];
   ref: CountRow[];
-  /** Major model releases on the axis, by date: the numbered chart markers and chips. */
+  /** Major model releases on the axis, by date: the numbered chart markers and the list under the chart. */
   major: Annotation[];
 };
 

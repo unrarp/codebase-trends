@@ -4,9 +4,9 @@ import { loadProject } from './data.ts';
 import { $, el, hover, ink } from './dom.ts';
 import { openDrill } from './drill.ts';
 import { recent } from './format.ts';
-import { buildDefs, renderLede, renderProvenance, setUpHelp, type Term, termLink } from './help.ts';
+import { buildDefs, renderProvenance, setUpHelp, type Term, termLink } from './help.ts';
 import { renderKpis } from './kpis.ts';
-import { renderChips, renderLegend } from './legend.ts';
+import { renderLegend, renderReleases } from './legend.ts';
 import { buildModel } from './model.ts';
 import { LAST, remember } from './storage.ts';
 import { setUpThemeButton } from './theme.ts';
@@ -28,7 +28,6 @@ export async function projectPage(): Promise<void> {
     location.href = `../${select.value}/`;
   });
 
-  renderLede(m);
   const defs = buildDefs(m);
   const term: Term = (id, text) => termLink(defs, id, text);
   setUpHelp(defs);
@@ -48,7 +47,7 @@ export async function projectPage(): Promise<void> {
 
   renderLegend(groups, major, term);
   chart.update(); // the hatch legend entry is decided inside the draw, which ran before the entry existed
-  renderChips(major);
+  renderReleases(major);
 
   $('drill-close').onclick = () => {
     $('drill').hidden = true;

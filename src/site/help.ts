@@ -17,12 +17,6 @@ export type Defs = { [id in DefId]?: Def };
 /** A link on `text` to the definition `id`: its gloss on hover, its help entry on click. */
 export type Term = (id: DefId, text: string) => HTMLAnchorElement;
 
-/** The page's one question, under the title. */
-export function renderLede(m: Model): void {
-  $('lede').textContent =
-    `How much of ${m.summary.name}'s work each week is new capability, and how much is correction?`;
-}
-
 export function buildDefs({ changelog, noun, what, setAside, last, ref }: Model): Defs {
   const aside = changelog
     ? 'items that announce rather than change something'

@@ -25,7 +25,7 @@ Every project page has the same layout, so projects compare on one footing.
   last changed is hatched "Not yet collected".
 - **Drill-down**: click a week (tap twice on touch screens) to list its items;
   `#YYYY-MM-DD` deep-links a day.
-- **Three layers of explanation**: one question under the title; every
+- **Three layers of explanation**: one question as the title; every
   metric label shows its definition as a hover gloss; and an (i) button, every
   label and `#fn-<term>` deep links open a "How to read this page" dialog with
   the definitions and where the data comes from.

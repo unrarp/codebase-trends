@@ -227,13 +227,13 @@ for (const [name, viewport] of viewports) {
       await expect(page.locator('#legend-hatch')).toBeHidden();
     });
 
-    test('only major model releases get a marker and a chip', async ({ page }) => {
+    test('only major model releases get a marker and a link under the chart', async ({ page }) => {
       await open(page, 'claude-code/');
       const m = await page.evaluate(() => __chart.$markers);
       expect(m.map((k) => k.n)).toEqual([1]);
-      // only major annotations get a chip; the fixture's Model B is minor
-      expect(await page.locator('#chips .chip').count()).toBe(1);
-      expect(await page.locator('#chips .chip .date').first().isVisible()).toBe(!mobile); // dates only on wide screens
+      // only major annotations are listed; the fixture's Model B is minor
+      await expect(page.locator('#releases li')).toHaveCount(1);
+      expect(await page.locator('#releases .date').first().isVisible()).toBe(!mobile); // dates only on wide screens
       await expect(page.locator('#legend')).toContainText('Major model release');
       expect(m[0].y).not.toBeNull(); // badges are drawn in both viewports
     });
@@ -777,9 +777,7 @@ test('a first visit sees one question; the (i) button and every label open the h
   page,
 }) => {
   await open(page, 'claude-code/');
-  await expect(page.locator('#lede')).toHaveText(
-    "How much of Claude Code's work each week is new capability, and how much is correction?",
-  );
+  await expect(page.locator('h1')).toHaveText("How much of Claude Code's work is new, and how much is fixes?");
   await expect(page.locator('.notes, sup.fn, .kpi .cap')).toHaveCount(0); // no footnotes, superscripts or captions in the default view
   const help = page.locator('#help');
   await expect(help).toHaveJSProperty('open', false);
@@ -814,7 +812,7 @@ test('a first visit sees one question; the (i) button and every label open the h
   expect(await page.locator('#fn-lines').evaluate((d) => getComputedStyle(d).backgroundColor)).not.toBe(
     'rgba(0, 0, 0, 0)',
   );
-  await expect(page.locator('#lede')).toContainText("Sparse's work");
+  await expect(page.locator('h1')).toContainText("Sparse's work");
   await expect(page.locator('#help a[href^="http"]')).toHaveCount(0); // no source configured
 });
 
