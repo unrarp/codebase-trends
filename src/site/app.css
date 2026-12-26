@@ -125,15 +125,18 @@ h2 {
 .kpi-block {
   margin-bottom: 16px;
 }
+/* One panel, four measures: the 1px gaps let the line colour through as dividers. */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
 }
 .kpi {
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
   padding: 14px 16px;
   min-width: 0;
 }
