@@ -22,7 +22,7 @@ Every project page has the same layout, so projects compare on one footing.
   with the 4-week rolling Fixes % drawn over them on a right-hand 0–100% axis.
   Numbered markers are the model releases flagged `major` in
   `annotations.json`, each linking its announcement. The span since the data
-  last changed is hatched "Not yet collected".
+  last changed is hatched "No new data since the last update".
 - **Drill-down**: click a week (tap twice on touch screens) to list its items;
   `#YYYY-MM-DD` deep-links a day.
 - **Three layers of explanation**: one question as the title; every

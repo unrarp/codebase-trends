@@ -13,7 +13,7 @@ export function renderLegend(groups: Group[], major: Annotation[], term: Term): 
     ...groups.map((g) => el('span', {}, el('span', { className: 'sw', style: `background:${g.color}` }), cap(g.key))),
     el('span', {}, el('span', { className: 'sw line' }), el('span', {}, term('fix', FIX), ' (right axis)')),
     ...(major.length ? [el('span', {}, el('span', { className: 'sw marker' }), 'Major model release')] : []),
-    item('hatch', 'Not yet collected', { id: 'legend-hatch', hidden: true }),
+    item('hatch', 'No new data since the last update', { id: 'legend-hatch', hidden: true }),
   );
 }
 

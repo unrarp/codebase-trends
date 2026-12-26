@@ -10,7 +10,7 @@
   --link: light-dark(#1f63c6, #7db4ff);
   --accent: light-dark(#c2410c, #e8702a);
   --marker: light-dark(#b45309, #f0932b);
-  /* canvas only: grid lines, the not-yet-collected hatch, the picked week, the tooltip */
+  /* canvas only: grid lines, the no-new-data hatch, the picked week, the tooltip */
   --grid: light-dark(#eceef1, #1b1f25);
   --hatch: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.22));
   --pick: light-dark(rgba(22, 25, 29, 0.07), rgba(232, 234, 237, 0.1));

@@ -513,7 +513,7 @@ test('hovering a week with no items and no rolling share shows a tooltip without
   expect(errors).toEqual([]);
 });
 
-test('a week after the last collection reads as not yet collected, not as empty', async ({ page }) => {
+test('a week after the last update reads as no new data, not as empty', async ({ page }) => {
   await open(page, 'claude-code/', NOW + 35 * 86_400_000);
   const { x, y, title } = await page.evaluate(() => {
     const i = __chart.data.labels.length - 2;
@@ -524,7 +524,7 @@ test('a week after the last collection reads as not yet collected, not as empty'
       title: __chart.options.plugins.tooltip.callbacks.title([{ dataIndex: i }]),
     };
   });
-  expect(title).toBe('Nov 9 – 15 · not yet collected');
+  expect(title).toBe('Nov 9 – 15 · no new data');
   await page.mouse.move(x, y);
   await frame(page);
   expect(await page.evaluate(() => [__chart.tooltip.body.flatMap((b) => b.lines), __chart.tooltip.footer])).toEqual([
@@ -533,10 +533,10 @@ test('a week after the last collection reads as not yet collected, not as empty'
   ]);
   await page.mouse.click(x, y);
   await expect(page.locator('#drill-title')).toHaveText('Nov 9 – 15');
-  await expect(page.locator('#drill-empty')).toHaveText('Not yet collected.');
+  await expect(page.locator('#drill-empty')).toHaveText('No new data since the last update.');
   await open(page, 'claude-code/#2026-11-12', NOW + 35 * 86_400_000); // a day link reads the same
   await expect(page.locator('#drill-title')).toHaveText('Nov 12');
-  await expect(page.locator('#drill-empty')).toHaveText('Not yet collected.');
+  await expect(page.locator('#drill-empty')).toHaveText('No new data since the last update.');
 });
 
 test('dates show the year only when more than a year old', async ({ page }) => {

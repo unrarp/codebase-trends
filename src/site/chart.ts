@@ -17,7 +17,7 @@ import { cap, fmt, pct, weekSpan } from './format.ts';
 import { catsOf } from './groups.ts';
 import { FIX } from './help.ts';
 import { pooledFix, ROLL, shown, sum } from './metrics.ts';
-import { collected, type Model } from './model.ts';
+import { covered, type Model } from './model.ts';
 import { required } from './required.ts';
 import { DAY, WEEK } from './time.ts';
 
@@ -90,7 +90,7 @@ const toX = (chart: WeekChart, anchor: number, t: number): number => {
   return sx.getPixelForValue(0) - slot / 2 + ((t - anchor) / WEEK) * slot;
 };
 
-/** Draws the picked week's column and the not-yet-collected hatch behind the bars, and the model markers on top. */
+/** Draws the picked week's column and the no-new-data hatch behind the bars, and the model markers on top. */
 function furniture({ anchor, generatedAt, now, major }: Model, sel: Selection): Plugin<Kind> {
   return {
     id: 'furniture',
@@ -214,7 +214,7 @@ function pins({ scroll, pinL, pinR }: ChartView): Plugin<Kind> {
 const weekTitle = (m: Model, i: number): string => {
   const { rows, changelog, curIdx } = m;
   const count = `${shown(rows[i])} ${changelog ? 'items' : 'commits'}${i === curIdx ? ' so far' : ''}`; // short: it must fit a phone-width tooltip
-  return `${weekSpan(rows[i].d, true)} · ${collected(m, rows[i].d) ? count : 'not yet collected'}`;
+  return `${weekSpan(rows[i].d, true)} · ${covered(m, rows[i].d) ? count : 'no new data'}`;
 };
 
 /**
@@ -233,7 +233,7 @@ export function createChart(m: Model, view: ChartView, sel: Selection, openWeek:
     if (hover() || again) openWeek(rows[sel.week].d);
   };
 
-  // ---- fix share: rolling window over the preceding weeks, nothing past the last collected week ----
+  // ---- fix share: rolling window over the preceding weeks, nothing past the last week with data ----
   const rolling = rows.map((_, i) =>
     curIdx >= 0 && i > curIdx ? null : pooledFix(rows.slice(Math.max(0, i - ROLL + 1), i + 1)),
   );
@@ -315,13 +315,13 @@ export function createChart(m: Model, view: ChartView, sel: Selection, openWeek:
           footerMarginTop: 8,
           callbacks: {
             title: (items) => weekTitle(m, items[0].dataIndex),
-            // an uncollected week shows its title alone: no zero buckets, nothing to list
+            // a week with no new data shows its title alone: no zero buckets, nothing to list
             label: (it) =>
-              collected(m, rows[it.dataIndex].d)
+              covered(m, rows[it.dataIndex].d)
                 ? `${it.dataset.label}  ${it.dataset.label === FIX ? pct(it.parsed.y ?? 0) : it.parsed.y}`
                 : [],
             footer: ([it]) =>
-              it && collected(m, rows[it.dataIndex].d) ? [hover() ? 'Click to list' : 'Tap again to list'] : [],
+              it && covered(m, rows[it.dataIndex].d) ? [hover() ? 'Click to list' : 'Tap again to list'] : [],
           },
         },
       },

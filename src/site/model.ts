@@ -26,7 +26,7 @@ export type Model = {
   /** Monday 00:00 UTC of the first week, and the end of the last, in epoch ms. */
   anchor: number;
   end: number;
-  /** Index of the last collected week, still partial: the one containing `generatedAt`; -1 when it is off the axis. */
+  /** Index of the last week with data, still partial: the one containing `generatedAt`; -1 when it is off the axis. */
   curIdx: number;
   /** The GROUPS this project has any events in. */
   groups: Group[];
@@ -40,8 +40,8 @@ export type Model = {
   major: Annotation[];
 };
 
-/** Whether the week or day starting `d` had begun when the data was last collected; if not, its counts are unknown, not zero. */
-export const collected = ({ generatedAt }: Model, d: string): boolean => d <= dayOf(generatedAt);
+/** Whether the week or day starting `d` had begun when the data last changed; if not, its counts are unknown, not zero. */
+export const covered = ({ generatedAt }: Model, d: string): boolean => d <= dayOf(generatedAt);
 
 export function buildModel(
   id: string,
@@ -57,7 +57,7 @@ export function buildModel(
   const generatedAt = Date.parse(summary.generatedAt);
   const noun = changelog ? 'Changelog items' : 'Commits';
 
-  // Weekly rows extended with empty rows up to the current week so the not-yet-collected span is on the axis.
+  // Weekly rows extended with empty rows up to the current week so the span with no new data is on the axis.
   const rows = [...weekly];
   for (
     let t = Date.parse(`${required(rows.at(-1), 'a weekly row').d}T00:00:00Z`) + WEEK;
@@ -77,12 +77,12 @@ export function buildModel(
   const counted = sum(categoriesOf(byCategory), (c) => (groupOf(c) ? (byCategory[c] ?? 0) : 0));
   const setAside = summary.totals.events - counted;
 
-  // ---- KPIs: the last ROLL weeks collected in full (fewer when the history is shorter), against the ROLL weeks before ----
+  // ---- KPIs: the last ROLL weeks covered in full (fewer when the history is shorter), against the ROLL weeks before ----
   const kpiEnd = curIdx < 0 ? rows.length : curIdx;
   const last = rows.slice(Math.max(0, kpiEnd - ROLL), kpiEnd);
   const ref = kpiEnd >= 2 * ROLL ? rows.slice(kpiEnd - 2 * ROLL, kpiEnd - ROLL) : []; // the ROLL weeks right before
 
-  // ---- shared chart furniture: not-yet-collected hatch, model markers ----
+  // ---- shared chart furniture: no-new-data hatch, model markers ----
   const inRange = (a: Annotation): boolean =>
     vendors.includes(a.vendor) && Date.parse(a.date) < end && Date.parse(a.date) + DAY > anchor;
   const major = annotations
