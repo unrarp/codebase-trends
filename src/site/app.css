@@ -431,7 +431,10 @@ a.term {
   }
   .crumb {
     white-space: nowrap;
-  } /* three icon buttons and the switcher fit one line at 375px only if the name does not wrap */
+  } /* keep the switcher and the three icon buttons on one line */
+  .crumb .site {
+    display: none;
+  } /* the switcher needs the room to show a project's full name */
   .crumb select {
     flex: 1;
     min-width: 0;

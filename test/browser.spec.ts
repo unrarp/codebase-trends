@@ -353,6 +353,16 @@ for (const [name, viewport] of viewports) {
       expect(errors).toEqual([]);
     });
 
+    test('the switcher shows the longest project name in full', async ({ page }) => {
+      await open(page, 'claude-code/');
+      const { width, natural } = await page.locator('#switch').evaluate((s) => {
+        const width = s.getBoundingClientRect().width;
+        s.style.flex = 'none';
+        return { width, natural: s.getBoundingClientRect().width };
+      });
+      expect(width).toBeGreaterThanOrEqual(natural);
+    });
+
     test('switcher lists every project and navigates to the chosen one', async ({ page }) => {
       await open(page, 'claude-code/');
       await expect(page.locator('#switch option')).toHaveText(['Claude Code', 'Sparse']);
