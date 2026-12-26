@@ -230,7 +230,7 @@ export function createChart(m: Model, view: ChartView, sel: Selection, openWeek:
     if (hover() || again) openWeek(rows[sel.week].d);
   };
 
-  // ---- fix share: rolling window over the preceding weeks, nothing past the current week ----
+  // ---- fix share: rolling window over the preceding weeks, nothing past the last collected week ----
   const rolling = rows.map((_, i) =>
     curIdx >= 0 && i > curIdx ? null : pooledFix(rows.slice(Math.max(0, i - ROLL + 1), i + 1)),
   );

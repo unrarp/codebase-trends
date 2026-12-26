@@ -730,12 +730,21 @@ test('each KPI tile is its measure over the last 4 complete weeks against the 4 
   await open(page, 'claude-code/');
   expect(weekly[0].d).toBe('2026-08-17');
   await expect(page.locator('#kpis .kpi .v')).toHaveText(['4', '2', '25%', '1.5']);
-  await expect(page.locator('#kpis .kpi .ref')).toHaveText([
+  const refs = [
     '+100% vs prior period (2)', // items: 4 a week vs 2
     '– vs prior period (0)', // new features: none before, so no ratio
     '−25 pts vs prior period (50%)', // fixes: 4 of 16 vs 4 of 8
     '+200% vs prior period (0.5)', // versions: 6 in 4 weeks vs 2
-  ]);
+  ];
+  await expect(page.locator('#kpis .kpi .ref')).toHaveText(refs);
+
+  // Five weeks with no collection: those weeks are unknown, not zero, so the tiles keep their window and the line ends.
+  await open(page, 'claude-code/', NOW + 35 * 86_400_000);
+  await expect(page.locator('#kpis .kpi .v')).toHaveText(['4', '2', '25%', '1.5']);
+  await expect(page.locator('#kpis .kpi .ref')).toHaveText(refs);
+  const line = await page.evaluate(() => __chart.data.datasets.find((d) => d.label === 'Fixes %')?.data);
+  expect(line?.length).toBe(14); // the axis still runs to today
+  expect(line?.findLastIndex((v) => v !== null)).toBe(8); // the week of the last collection
 });
 
 test('a first visit sees one question; the (i) button and every label open the help dialog, labels at their definition', async ({

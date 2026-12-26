@@ -26,7 +26,7 @@ export type Model = {
   /** Monday 00:00 UTC of the first week, and the end of the last, in epoch ms. */
   anchor: number;
   end: number;
-  /** Index of the week containing `now`; -1 when it is off the axis. */
+  /** Index of the last collected week, still partial: the one containing `generatedAt`; -1 when it is off the axis. */
   curIdx: number;
   /** The GROUPS this project has any events in. */
   groups: Group[];
@@ -67,14 +67,14 @@ export function buildModel(
   const end = anchor + rows.length * WEEK;
   const curIdx = rows.findIndex((r) => {
     const t = Date.parse(`${r.d}T00:00:00Z`);
-    return t <= now && now < t + WEEK;
+    return t <= generatedAt && generatedAt < t + WEEK;
   });
   const { byCategory } = summary.totals;
   const groups = GROUPS.filter((g) => catsOf(byCategory, g).length);
   const counted = sum(categoriesOf(byCategory), (c) => (groupOf(c) ? (byCategory[c] ?? 0) : 0));
   const setAside = summary.totals.events - counted;
 
-  // ---- KPIs: the last ROLL complete weeks (fewer when the history is shorter), against the ROLL weeks before ----
+  // ---- KPIs: the last ROLL weeks collected in full (fewer when the history is shorter), against the ROLL weeks before ----
   const kpiEnd = curIdx < 0 ? rows.length : curIdx;
   const last = rows.slice(Math.max(0, kpiEnd - ROLL), kpiEnd);
   const ref = kpiEnd >= 2 * ROLL ? rows.slice(kpiEnd - 2 * ROLL, kpiEnd - ROLL) : []; // the ROLL weeks right before
